@@ -27,6 +27,20 @@ The default Vite entry (`src/main.tsx`) loads the **MetaMask Pay Demo** (`AppMmP
 | `VITE_INFURA_KEY`               | Yes      | [infura.io](https://infura.io) — used as the default RPC transport for wagmi chains.                                                                          |
 | `VITE_WALLETCONNECT_PROJECT_ID` | Yes      | [cloud.reown.com](https://cloud.reown.com) — required for RainbowKit / WalletConnect wallet connections. Without it, the WalletConnect option silently fails. |
 
+### GitHub Pages deployments
+
+The DApp is published to GitHub Pages from the `gh-pages` branch:
+
+- `main` pushes publish to `https://metamask.github.io/test-dapp-mm-pay/staging/`.
+- `release/**` pushes publish to `https://metamask.github.io/test-dapp-mm-pay/rc-v<version>/`.
+- Published releases publish to `https://metamask.github.io/test-dapp-mm-pay/<version>/` and `https://metamask.github.io/test-dapp-mm-pay/latest/`.
+
+Repository setup required for deployments:
+
+- Configure GitHub Pages to deploy from the `gh-pages` branch root.
+- Add `PUBLISH_APP_TOKEN` as a `github-pages` environment secret with permission to push to `gh-pages`.
+- Add `VITE_INFURA_KEY` and `VITE_WALLETCONNECT_PROJECT_ID` as `github-pages` environment variables.
+
 ### Testing and Linting
 
 - `yarn test` — run the test suite once (Vitest).

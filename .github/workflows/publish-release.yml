@@ -32,7 +32,7 @@ jobs:
 
   publish-release-to-latest-gh-pages:
     name: Publish DApp to `latest` directory of `gh-pages` branch
-    needs: get-release-version
+    needs: publish-release-to-gh-pages
     permissions:
       contents: write
     uses: ./.github/workflows/publish-pages.yml
