@@ -1,0 +1,16 @@
+name: Publish main branch DApp to GitHub Pages
+
+on:
+  push:
+    branches: main
+
+jobs:
+  publish-to-gh-pages:
+    name: Publish DApp to `staging` directory of `gh-pages` branch
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-pages.yml
+    with:
+      destination_dir: staging
+    secrets:
+      PUBLISH_APP_TOKEN: ${{ secrets.PUBLISH_APP_TOKEN }}

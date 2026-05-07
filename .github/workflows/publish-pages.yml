@@ -39,10 +39,24 @@ jobs:
       - name: Update package.json homepage field
         run: |
           sed -i 's/"homepage": ".*"/"homepage": "https:\/\/metamask.github.io\/test-dapp-mm-pay\/${{ inputs.destination_dir }}"/' package.json
+      - name: Ensure required GitHub Pages variables are set
+        env:
+          VITE_INFURA_KEY: ${{ vars.VITE_INFURA_KEY }}
+          VITE_WALLETCONNECT_PROJECT_ID: ${{ vars.VITE_WALLETCONNECT_PROJECT_ID }}
+        run: |
+          if [[ -z "$VITE_INFURA_KEY" ]]; then
+            echo "VITE_INFURA_KEY is not set in the github-pages environment."
+            exit 1
+          fi
+
+          if [[ -z "$VITE_WALLETCONNECT_PROJECT_ID" ]]; then
+            echo "VITE_WALLETCONNECT_PROJECT_ID is not set in the github-pages environment."
+            exit 1
+          fi
       - name: Build DApp
         env:
-          VITE_DYNAMIC_ENVIRONMENT_ID: ${{ vars.DYNAMIC_ENVIRONMENT_ID }}
-          VITE_PRIVY_APP_ID: ${{ vars.PRIVY_APP_ID }}
+          VITE_INFURA_KEY: ${{ vars.VITE_INFURA_KEY }}
+          VITE_WALLETCONNECT_PROJECT_ID: ${{ vars.VITE_WALLETCONNECT_PROJECT_ID }}
         run: yarn build
       - name: Deploy to `${{ inputs.destination_dir }}` directory of `gh-pages` branch
         uses: peaceiris/actions-gh-pages@de7ea6f8efb354206b205ef54722213d99067935
@@ -50,3 +64,23 @@ jobs:
           personal_token: ${{ secrets.PUBLISH_APP_TOKEN }}
           publish_dir: ./dist
           destination_dir: ${{ inputs.destination_dir }}
+      - name: Create root redirect to latest
+        if: ${{ inputs.destination_dir == 'latest' }}
+        run: |
+          mkdir -p ./root-redirect
+          cat > ./root-redirect/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <title>MetaMask Pay DApp</title>
+            <meta http-equiv="refresh" content="0; url=./latest" />
+          </head>
+          </html>
+          EOF
+      - name: Deploy root redirect to `gh-pages` branch
+        if: ${{ inputs.destination_dir == 'latest' }}
+        uses: peaceiris/actions-gh-pages@de7ea6f8efb354206b205ef54722213d99067935
+        with:
+          personal_token: ${{ secrets.PUBLISH_APP_TOKEN }}
+          publish_dir: ./root-redirect
+          keep_files: true
